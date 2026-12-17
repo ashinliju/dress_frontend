@@ -2,7 +2,7 @@ import React from 'react'
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import Header from "../Components/Header";
-import { API_BASE_URL } from "../API/axiosInstance";
+import { getProductImageFallback, getProductImageUrl } from "../API/imageUrl";
 
 export default function DressDetails() {
       const { state } = useLocation();
@@ -34,8 +34,7 @@ export default function DressDetails() {
     ...(Array.isArray(dress.images) ? dress.images : []),
   ];
 
-  const imageUrl = (image) =>
-    image.startsWith("http") ? image : `${API_BASE_URL}/uploads/${image}`;
+  const imageUrl = getProductImageUrl;
 
   const showImage = (direction) => {
     if (images.length < 2) return;
@@ -70,6 +69,12 @@ export default function DressDetails() {
             {images.length > 0 && (
               <img
                 src={imageUrl(images[activeImage])}
+                onError={(event) => {
+                  const fallback = getProductImageFallback(images[activeImage]);
+                  if (fallback && event.currentTarget.src !== new URL(fallback, window.location.origin).href) {
+                    event.currentTarget.src = fallback;
+                  }
+                }}
                 alt={dress.dressName}
                 className="h-full min-h-[420px] w-full object-cover"
               />

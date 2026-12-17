@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import Header from "../Components/Header";
 import { getCollectionApi } from "../Service/ApiService";
-import { API_BASE_URL } from "../API/axiosInstance";
+import { getProductImageFallback, getProductImageUrl } from "../API/imageUrl";
 
 const categories = [
   {
@@ -184,7 +184,13 @@ export default function Home() {
                 >
                   <div className="relative h-80 overflow-hidden bg-purple-100">
                     <img
-                      src={item.image?.startsWith("http") ? item.image : `${API_BASE_URL}/uploads/${item.image}`}
+                      src={getProductImageUrl(item.image)}
+                      onError={(event) => {
+                        const fallback = getProductImageFallback(item.image);
+                        if (fallback && event.currentTarget.src !== new URL(fallback, window.location.origin).href) {
+                          event.currentTarget.src = fallback;
+                        }
+                      }}
                       alt={item.dressName}
                       className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                     />
