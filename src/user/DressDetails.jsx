@@ -2,8 +2,8 @@ import React from 'react'
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import Header from "../Components/Header";
+import { API_BASE_URL } from "../API/axiosInstance";
 
-const API_URL = "http://localhost:3000";
 export default function DressDetails() {
       const { state } = useLocation();
   const navigate = useNavigate();
@@ -35,7 +35,7 @@ export default function DressDetails() {
   ];
 
   const imageUrl = (image) =>
-    image.startsWith("http") ? image : `${API_URL}/uploads/${image}`;
+    image.startsWith("http") ? image : `${API_BASE_URL}/uploads/${image}`;
 
   const showImage = (direction) => {
     if (images.length < 2) return;

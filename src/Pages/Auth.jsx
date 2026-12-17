@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Button, Label, TextInput } from "flowbite-react";
+import { Button, Label } from "flowbite-react";
 import { loginApi, registerApi } from '../Service/ApiService';
 import { useNavigate } from 'react-router-dom'
 
@@ -7,6 +7,8 @@ import { useNavigate } from 'react-router-dom'
 export default function Auth({insideRegister}) {
 
     const navigate=useNavigate()
+    const [message, setMessage] = useState("");
+    const [loading, setLoading] = useState(false);
 
 
     const [userDetails,setUserDetails]=useState({
@@ -19,12 +21,16 @@ export default function Auth({insideRegister}) {
 
 const userregister = async (event) => {
   event.preventDefault();
+  setMessage("");
+  setLoading(true);
 
   try {
     const res = await registerApi(userDetails);
-    console.log(res);
+    setMessage(res.data.message || "Account created successfully.");
   } catch (err) {
-    console.error(err);
+    setMessage(err.response?.data?.message || "Could not create the account.");
+  } finally {
+    setLoading(false);
   }
 };
 
@@ -32,6 +38,8 @@ const userregister = async (event) => {
 
 const handleLogin = async (event) => {
   event.preventDefault();
+  setMessage("");
+  setLoading(true);
 
   try {
     const res = await loginApi(userDetails);
@@ -53,7 +61,12 @@ const handleLogin = async (event) => {
       }
     }
   } catch (err) {
-    console.error(err);
+    setMessage(
+      err.response?.data?.message ||
+      "Could not log in. Check your email, password, and internet connection."
+    );
+  } finally {
+    setLoading(false);
   }
 };
   return (
@@ -121,10 +134,19 @@ const handleLogin = async (event) => {
     <div>
       <Button
         type="submit"
+        disabled={loading}
         className="w-full bg-purple-700 hover:bg-purple-800"
       >
-        {insideRegister ? "Create account" : "Login"}
+        {loading
+          ? (insideRegister ? "Creating account…" : "Logging in…")
+          : (insideRegister ? "Create account" : "Login")}
       </Button>
+
+      {message && (
+        <p className="mt-3 rounded-lg bg-purple-50 p-3 text-center text-sm text-purple-800">
+          {message}
+        </p>
+      )}
 
       <p className="mt-3 text-center text-sm text-gray-600">
         {insideRegister ? (

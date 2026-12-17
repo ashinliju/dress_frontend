@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import Header from "../Components/Header";
 import { getCollectionApi } from "../Service/ApiService";
+import { API_BASE_URL } from "../API/axiosInstance";
 
 const categories = [
   {
@@ -183,7 +184,7 @@ export default function Home() {
                 >
                   <div className="relative h-80 overflow-hidden bg-purple-100">
                     <img
-                      src={`http://localhost:3000/uploads/${item.image}`}
+                      src={item.image?.startsWith("http") ? item.image : `${API_BASE_URL}/uploads/${item.image}`}
                       alt={item.dressName}
                       className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                     />

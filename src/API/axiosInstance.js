@@ -1,8 +1,13 @@
 
 import axios from 'axios';
 
+export const API_BASE_URL = (
+    import.meta.env.VITE_API_URL ||
+    'https://dress-backend-3-3aqd.onrender.com'
+).replace(/\/+$/, '');
+
 const axiosInstance = axios.create({
-    baseURL: 'https://dress-backend-3-3aqd.onrender.com',
+    baseURL: API_BASE_URL,
     timeout: 30000
 });
 
