@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import Header from "../Components/Header";
 import { getCollectionApi } from "../Service/ApiService";
 import { getProductImageFallback, getProductImageUrl } from "../API/imageUrl";
+import { Link } from "react-router-dom";
 
 const categories = [
   {
@@ -252,12 +253,12 @@ export default function Home() {
             </div>
 
             <div className="mt-10 text-center">
-              <a
-                href="/collections"
+              <Link
+                to="/collection"
                 className="inline-block rounded-full bg-purple-700 px-7 py-3 font-semibold text-white transition hover:bg-purple-800"
               >
                 Browse all dresses
-              </a>
+              </Link>
             </div>
           </div>
         </section>
