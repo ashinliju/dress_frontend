@@ -74,7 +74,7 @@ export default function Home() {
 
       <main>
         {/* Hero */}
-        <section className="overflow-hidden bg-[#f2eaf3]">
+        <section className="store-hero overflow-hidden">
           <div className="mx-auto grid max-w-7xl items-center gap-10 px-6 py-12 md:grid-cols-2 md:px-10 md:py-20">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#806187]">
@@ -97,18 +97,18 @@ export default function Home() {
 
               <div className="mt-8 flex flex-wrap gap-4">
                 <Link
-                  to="/collections"
+                  to="/collection"
                   className="rounded-xl bg-[#442344] px-7 py-3.5 font-semibold text-white shadow-lg transition hover:bg-[#60365e]"
                 >
                   Shop collection →
                 </Link>
 
-                <Link
-                  to="/about"
+                <a
+                  href="#boutique-story"
                   className="rounded-xl border border-[#967aa1] px-7 py-3.5 font-semibold text-[#442344] transition hover:bg-white"
                 >
                   Our story
-                </Link>
+                </a>
               </div>
             </div>
 
@@ -132,7 +132,7 @@ export default function Home() {
         </section>
 
         {/* Categories */}
-        <section className="mx-auto max-w-7xl px-6 py-16 md:px-10">
+        <section className="store-categories mx-auto max-w-7xl px-6 py-16 md:px-10">
           <div className="mb-8">
             <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#806187]">
               Explore
@@ -146,8 +146,8 @@ export default function Home() {
             {categories.map((category) => (
               <Link
                 key={category.name}
-                to="/collections"
-                className="group relative h-80 overflow-hidden rounded-3xl bg-[#e8ddeb]"
+                to="/collection"
+                className="category-tile group relative h-80 overflow-hidden rounded-3xl bg-[#e8ddeb]"
               >
                 <img
                   src={category.image}
@@ -173,7 +173,7 @@ export default function Home() {
 
         {/* Featured collection */}
         <section className="bg-[#f2eaf3]">
-          <div className="mx-auto max-w-7xl px-6 py-16 md:px-10">
+          <div className="store-categories mx-auto max-w-7xl px-6 py-16 md:px-10">
             <div className="mb-10 text-center">
               <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#806187]">
                 Curated for you
@@ -270,7 +270,7 @@ export default function Home() {
 
             <div className="mt-10 text-center">
               <Link
-                to="/collections"
+                to="/collection"
                 className="inline-block rounded-xl border border-[#442344] px-7 py-3 font-semibold text-[#442344] transition hover:bg-[#442344] hover:text-white"
               >
                 Browse all collections →
@@ -280,7 +280,7 @@ export default function Home() {
         </section>
 
         {/* Brand section */}
-        <section className="mx-auto max-w-4xl px-6 py-20 text-center">
+        <section id="boutique-story" className="mx-auto max-w-4xl px-6 py-20 text-center">
           <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#806187]">
             Boutique philosophy
           </p>

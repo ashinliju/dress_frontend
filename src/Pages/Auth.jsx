@@ -71,12 +71,12 @@ const handleLogin = async (event) => {
 };
   return (
     <div>
-<main className="flex min-h-[calc(100vh-160px)] items-center justify-center bg-purple-50 px-4 py-12">
+<main className="flex min-h-[calc(100vh-160px)] items-center justify-center bg-[#f2eaf3] px-4 py-12">
   <form
  onSubmit={insideRegister ? userregister : handleLogin}
-     className="w-full max-w-md space-y-5 rounded-2xl bg-white p-8 shadow-lg ring-1 ring-purple-100"
+     className="auth-panel w-full max-w-md space-y-5 rounded-2xl bg-white p-8 shadow-lg ring-1 ring-[#e8ddeb]"
   >
-    <h1 className="mb-4 text-center font-serif text-4xl font-bold text-green-900">
+    <h1 className="mb-4 text-center font-serif text-4xl font-bold text-[#2d182e]">
       {insideRegister ? "Register" : "Login"}
     </h1>
 
@@ -135,7 +135,7 @@ const handleLogin = async (event) => {
       <Button
         type="submit"
         disabled={loading}
-        className="w-full bg-purple-700 hover:bg-purple-800"
+        className="auth-submit"
       >
         {loading
           ? (insideRegister ? "Creating account…" : "Logging in…")
@@ -143,7 +143,7 @@ const handleLogin = async (event) => {
       </Button>
 
       {message && (
-        <p className="mt-3 rounded-lg bg-purple-50 p-3 text-center text-sm text-purple-800">
+        <p className="mt-3 rounded-lg bg-[#f2eaf3] p-3 text-center text-sm text-[#442344]">
           {message}
         </p>
       )}
@@ -152,14 +152,14 @@ const handleLogin = async (event) => {
         {insideRegister ? (
           <>
             Already have an account?{" "}
-            <a href="/login" className="font-medium text-purple-700 hover:underline">
+            <a href="/login" className="font-medium text-[#442344] hover:underline">
               Log in
             </a>
           </>
         ) : (
           <>
             Don’t have an account?{" "}
-            <a href="/register" className="font-medium text-purple-700 hover:underline">
+            <a href="/register" className="font-medium text-[#442344] hover:underline">
               Register now
             </a>
           </>

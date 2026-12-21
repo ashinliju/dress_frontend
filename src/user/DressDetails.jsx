@@ -28,7 +28,7 @@ export default function DressDetails() {
           </p>
 
           <Link
-            to="/collections"
+            to="/collection"
             className="btn-primary mt-6 inline-block"
           >
             Back to collection
@@ -61,7 +61,7 @@ export default function DressDetails() {
 
       <main className="mx-auto max-w-6xl px-5 py-10 sm:px-8">
         <Link
-          to="/collections"
+          to="/collection"
           className="mb-6 inline-block font-semibold text-[#442344] hover:underline"
         >
           ← Back to collection
@@ -211,7 +211,7 @@ export default function DressDetails() {
             </div>
 
             <Link
-              to="/collections"
+              to="/collection"
               className="btn-primary mt-7 text-center"
             >
               Explore more styles

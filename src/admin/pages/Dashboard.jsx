@@ -131,7 +131,7 @@ export default function Dashboard() {
           </div>
 
           <Link
-            to="/add"
+            to="/admindadd"
             className="rounded-xl bg-[#442344] px-6 py-3 text-center font-semibold text-white transition hover:bg-[#60365e]"
           >
             + Add Product
@@ -231,14 +231,14 @@ export default function Dashboard() {
 
                 <div className="mt-5 space-y-3">
                   <Link
-                    to="/add"
+                    to="/admindadd"
                     className="block rounded-xl bg-[#f2eaf3] p-4 font-semibold text-[#442344] transition hover:bg-[#e8ddeb]"
                   >
                     + Add Product
                   </Link>
 
                   <Link
-                    to="/collections"
+                    to="/collection"
                     className="block rounded-xl bg-[#f2eaf3] p-4 font-semibold text-[#442344] transition hover:bg-[#e8ddeb]"
                   >
                     View Collection →
@@ -261,7 +261,7 @@ export default function Dashboard() {
                 </div>
 
                 <Link
-                  to="/collections"
+                  to="/collection"
                   className="font-semibold text-[#442344] hover:underline"
                 >
                   View all →

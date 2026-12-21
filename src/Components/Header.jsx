@@ -1,59 +1,39 @@
-import { Button, Navbar, NavbarBrand, NavbarLink } from "flowbite-react";
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 
 export default function Header() {
+  const navigate = useNavigate();
+  const [open, setOpen] = useState(false);
   const token = sessionStorage.getItem("userToken");
-  const handleLogout = () => {
-  sessionStorage.removeItem("userData");
-  sessionStorage.removeItem("userToken");
-  navigate("/");
-};
+
+  function logout() {
+    sessionStorage.removeItem("userData");
+    sessionStorage.removeItem("userToken");
+    setOpen(false);
+    navigate("/login");
+  }
+
   return (
-    <Navbar
-      fluid
-      rounded
-      className="relative border-b border-purple-100 bg-white px-4 py-3 shadow-sm sm:px-6"
-    >
-      <NavbarBrand href="/" className="gap-2">
-        <img
-          src="https://img.freepik.com/premium-vector/man-clothing-store-logo_752850-817.jpg"
-          className="h-10 w-10 rounded-full object-cover"
-          alt="Boutique logo"
-        />
-        <span className="whitespace-nowrap text-xl font-bold tracking-tight text-purple-900 sm:text-2xl">
-          Boutigue
-        </span>
-      </NavbarBrand>
-
-      <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-1 sm:flex sm:gap-3">
-        <Link to="/" className="rounded-lg px-3 py-2 font-medium text-purple-900 hover:bg-purple-50 hover:text-purple-700">
-          Home
+    <header className="site-header">
+      <div className="site-header-inner">
+        <Link to="/" className="brand" onClick={() => setOpen(false)}>
+          <span className="brand-mark" aria-hidden="true">B</span>
+          <span><strong>Boutigue</strong><small>Fashion studio</small></span>
         </Link>
-        {/* <a href="/about" className="rounded-lg px-3 py-2 font-medium text-purple-900 hover:bg-purple-50 hover:text-purple-700">
-          About
-        </a> */}
-        <Link to="/collection" className="rounded-lg px-3 py-2 font-medium text-purple-900 hover:bg-purple-50 hover:text-purple-700">
-          Collections
-        </Link>
-      </nav>
-
-{
-  token ?
-             <Button onClick={handleLogout}
-        href="/login"
-        className="ml-auto bg-purple-700 text-white hover:bg-purple-800 focus:ring-4 focus:ring-purple-200"
-      >
-        Logout
-      </Button>
-      :
-            <Button
-        href="/login"
-        className="ml-auto bg-purple-700 text-white hover:bg-purple-800 focus:ring-4 focus:ring-purple-200"
-      >
-        Login
-      </Button>
-
-}
-    </Navbar>
+        <button type="button" className="menu-toggle" aria-expanded={open}
+          aria-controls="store-navigation" onClick={() => setOpen(!open)}>
+          {open ? "Close" : "Menu"}
+        </button>
+        <nav id="store-navigation" aria-label="Store navigation" className={`store-nav ${open ? "is-open" : ""}`}>
+          <NavLink to="/" end onClick={() => setOpen(false)}>Home</NavLink>
+          <NavLink to="/collection" onClick={() => setOpen(false)}>Collections</NavLink>
+          {token ? (
+            <button type="button" className="nav-action" onClick={logout}>Logout</button>
+          ) : (
+            <Link className="nav-action" to="/login" onClick={() => setOpen(false)}>Login</Link>
+          )}
+        </nav>
+      </div>
+    </header>
   );
 }

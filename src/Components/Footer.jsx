@@ -1,17 +1,20 @@
-import { Footer as FlowbiteFooter } from "flowbite-react";
+import { Link } from "react-router-dom";
 
 export default function Footer() {
   return (
-      <footer className="bg-[#442344] px-6 py-8 text-center text-[#faf7f2]">
-        <p className="font-serif text-2xl font-bold text-[#faf7f2]">
-          Boutique
-        </p>
-        <p className="mt-2 text-sm text-[#e8ddeb]">
-          Elegance for every occasion
-        </p>
-        <p className="mt-4 text-xs text-[#e8ddeb]">
-          © {new Date().getFullYear()} Boutique. All rights reserved.
-        </p>
-      </footer>
+    <footer className="site-footer">
+      <div className="footer-inner">
+        <div>
+          <Link to="/" className="footer-brand">Boutigue</Link>
+          <p>Elegance for every occasion.</p>
+        </div>
+        <nav aria-label="Footer navigation" className="footer-links">
+          <Link to="/">Home</Link>
+          <Link to="/collection">Collections</Link>
+          <Link to="/login">Account</Link>
+        </nav>
+      </div>
+      <div className="footer-bottom">© {new Date().getFullYear()} Boutigue. All rights reserved.</div>
+    </footer>
   );
 }
