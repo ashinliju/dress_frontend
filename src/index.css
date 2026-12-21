@@ -3,3 +3,53 @@
 @source "../.flowbite-react/class-list.json";
 @plugin "flowbite/plugin";
 @source "../node_modules/flowbite";
+
+:root {
+  --primary: #442344;
+  --secondary: #967aa1;
+  --background: #faf7f2;
+  --surface: #ffffff;
+  --accent: #c6a66b;
+  --heading: #2d182e;
+  --text: #625b63;
+  --border: #e8ddeb;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font-family: "Inter", Arial, sans-serif;
+}
+
+h1, h2, h3 {
+  font-family: Georgia, serif;
+  color: var(--heading);
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: white;
+  border-radius: 12px;
+  padding: 12px 24px;
+  font-weight: 600;
+  transition: background 0.2s;
+}
+
+.btn-primary:hover {
+  background: #60365e;
+}
+
+.product-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 4px 18px rgba(45, 24, 46, 0.06);
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+
+.product-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px rgba(45, 24, 46, 0.12);
+}

@@ -1,170 +1,394 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import Nav from "../components/Nav";
-
-const stats = [
-  { label: "Total Revenue", value: "₹1,24,500", change: "+12.8%", icon: "₹" },
-  { label: "Total Orders", value: "286", change: "+8.2%", icon: "▤" },
-  { label: "Products", value: "64", change: "+4 new", icon: "◇" },
-  { label: "Customers", value: "1,248", change: "+15.3%", icon: "♧" },
-];
-
-const recentOrders = [
-  { id: "#BTQ-1048", customer: "Ananya Sharma", item: "Lavender Midi Dress", amount: "₹2,499", status: "Delivered" },
-  { id: "#BTQ-1047", customer: "Riya Menon", item: "Classic Linen Shirt", amount: "₹1,899", status: "Processing" },
-  { id: "#BTQ-1046", customer: "Meera Nair", item: "Rose Wrap Dress", amount: "₹3,200", status: "Shipped" },
-  { id: "#BTQ-1045", customer: "Arjun Das", item: "Men's Casual Jacket", amount: "₹4,500", status: "Processing" },
-];
+import { getCollectionApi } from "../../Service/ApiService";
+import {
+  getProductImageUrl,
+  getProductImageFallback,
+} from "../../API/imageUrl";
 
 export default function Dashboard() {
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+
+    async function fetchProducts() {
+      try {
+        const token = sessionStorage.getItem("userToken");
+
+        const headers = token
+          ? { Authorization: `Bearer ${token}` }
+          : {};
+
+        const response = await getCollectionApi(headers);
+
+        if (active) {
+          const data = response.data.data;
+
+          if (!Array.isArray(data)) {
+            throw new Error("Unexpected collection response");
+          }
+
+          setProducts(data);
+        }
+      } catch (err) {
+        if (active) {
+          setError(
+            err.response?.data?.message ||
+              "Unable to load dashboard data."
+          );
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+
+    fetchProducts();
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const totalProducts = products.length;
+
+  const inStock = products.filter(
+    (product) => Number(product.stock) > 0
+  ).length;
+
+  const outOfStock = products.filter(
+    (product) =>
+      product.stock != null &&
+      product.stock !== "" &&
+      Number(product.stock) === 0
+  ).length;
+
+  const totalStock = products.reduce(
+    (total, product) => total + (Number(product.stock) || 0),
+    0
+  );
+
+  const categories = [
+    ...new Set(products.map((product) => product.category).filter(Boolean)),
+  ];
+
+  const categoryStats = categories.map((category) => ({
+    name: category,
+    count: products.filter(
+      (product) => product.category === category
+    ).length,
+  }));
+
+  const stats = [
+    {
+      label: "Total Products",
+      value: totalProducts,
+      icon: "◇",
+    },
+    {
+      label: "In Stock",
+      value: inStock,
+      icon: "✓",
+    },
+    {
+      label: "Out of Stock",
+      value: outOfStock,
+      icon: "×",
+    },
+    {
+      label: "Total Stock Units",
+      value: totalStock,
+      icon: "▤",
+    },
+  ];
+
+  const recentProducts = [...products].reverse().slice(0, 5);
+
   return (
-    <div className="min-h-screen bg-[#f8f7fc]">
+    <div className="min-h-screen bg-[#faf7f2] text-[#625b63]">
       <Nav />
 
-      <main className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
-        <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+      <main className="mx-auto max-w-7xl px-5 py-10 sm:px-8">
+        {/* Dashboard heading */}
+        <div className="mb-10 flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
           <div>
-            <p className="text-sm font-medium text-purple-600">
-              Boutique / Admin
+            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#806187]">
+              Boutique Administration
             </p>
-            <h1 className="mt-1 text-3xl font-bold tracking-tight text-gray-900">
+
+            <h1 className="mt-3 font-serif text-4xl font-bold text-[#2d182e]">
               Dashboard
             </h1>
-            <p className="mt-1 text-gray-500">
-              Welcome back! Here’s what’s happening with your store.
+
+            <p className="mt-2">
+              Monitor your boutique inventory in real time.
             </p>
+
+            <div className="mt-4 h-0.5 w-16 bg-[#c6a66b]" />
           </div>
 
-          <a
-            href="/add"
-            className="inline-flex items-center justify-center rounded-xl bg-purple-700 px-5 py-3 font-semibold text-white shadow-sm transition hover:bg-purple-800"
+          <Link
+            to="/add"
+            className="rounded-xl bg-[#442344] px-6 py-3 text-center font-semibold text-white transition hover:bg-[#60365e]"
           >
-            + Add product
-          </a>
+            + Add Product
+          </Link>
         </div>
 
-        <section className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-          {stats.map((stat) => (
-            <article
-              key={stat.label}
-              className="rounded-2xl border border-purple-100 bg-white p-5 shadow-sm"
-            >
-              <div className="flex items-start justify-between">
-                <div>
-                  <p className="text-sm font-medium text-gray-500">
-                    {stat.label}
+        {loading ? (
+          <p role="status" className="py-16 text-center">
+            Loading dashboard...
+          </p>
+        ) : error ? (
+          <p
+            role="alert"
+            className="rounded-xl bg-red-50 p-4 text-red-700"
+          >
+            {error}
+          </p>
+        ) : (
+          <>
+            {/* Real inventory statistics */}
+            <section className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+              {stats.map((stat) => (
+                <article
+                  key={stat.label}
+                  className="rounded-2xl border border-[#e8ddeb] bg-white p-6 shadow-sm transition hover:shadow-md"
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="text-sm font-semibold">
+                      {stat.label}
+                    </p>
+
+                    <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#f2eaf3] text-2xl font-bold text-[#442344]">
+                      {stat.icon}
+                    </span>
+                  </div>
+
+                  <p className="mt-4 font-serif text-4xl font-bold text-[#2d182e]">
+                    {stat.value.toLocaleString("en-IN")}
                   </p>
-                  <p className="mt-3 text-2xl font-bold text-gray-900">
-                    {stat.value}
+
+                  <div className="mt-5 h-0.5 w-12 bg-[#c6a66b]" />
+                </article>
+              ))}
+            </section>
+
+            {/* Category overview */}
+            <section className="mt-8 grid gap-6 lg:grid-cols-3">
+              <div className="rounded-2xl border border-[#e8ddeb] bg-white p-6 shadow-sm lg:col-span-2">
+                <h2 className="font-serif text-2xl font-bold text-[#2d182e]">
+                  Inventory by Category
+                </h2>
+
+                <p className="mt-1 text-sm">
+                  Product distribution across your collection
+                </p>
+
+                <div className="mt-6 space-y-5">
+                  {categoryStats.length === 0 ? (
+                    <p>No category data available.</p>
+                  ) : (
+                    categoryStats.map((category) => {
+                      const percentage =
+                        (category.count / totalProducts) * 100;
+
+                      return (
+                        <div key={category.name}>
+                          <div className="mb-2 flex justify-between gap-3 text-sm">
+                            <span className="font-semibold text-[#442344]">
+                              {category.name}
+                            </span>
+
+                            <span>
+                              {category.count} products
+                            </span>
+                          </div>
+
+                          <div className="h-3 overflow-hidden rounded-full bg-[#f2eaf3]">
+                            <div
+                              className="h-full rounded-full bg-[#967aa1]"
+                              style={{
+                                width: `${percentage}%`,
+                              }}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+              </div>
+
+              {/* Quick actions */}
+              <div className="rounded-2xl border border-[#e8ddeb] bg-white p-6 shadow-sm">
+                <h2 className="font-serif text-2xl font-bold text-[#2d182e]">
+                  Quick Actions
+                </h2>
+
+                <div className="mt-5 space-y-3">
+                  <Link
+                    to="/add"
+                    className="block rounded-xl bg-[#f2eaf3] p-4 font-semibold text-[#442344] transition hover:bg-[#e8ddeb]"
+                  >
+                    + Add Product
+                  </Link>
+
+                  <Link
+                    to="/collections"
+                    className="block rounded-xl bg-[#f2eaf3] p-4 font-semibold text-[#442344] transition hover:bg-[#e8ddeb]"
+                  >
+                    View Collection →
+                  </Link>
+                </div>
+              </div>
+            </section>
+
+            {/* Product table */}
+            <section className="mt-8 overflow-hidden rounded-2xl border border-[#e8ddeb] bg-white shadow-sm">
+              <div className="flex flex-wrap items-center justify-between gap-4 p-6">
+                <div>
+                  <h2 className="font-serif text-2xl font-bold text-[#2d182e]">
+                    Product Inventory
+                  </h2>
+
+                  <p className="mt-1 text-sm">
+                    Showing up to five products from the API response
                   </p>
                 </div>
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-purple-50 text-xl font-bold text-purple-700">
-                  {stat.icon}
-                </span>
-              </div>
-              <p className="mt-4 text-sm font-medium text-emerald-600">
-                {stat.change} <span className="font-normal text-gray-400">from last month</span>
-              </p>
-            </article>
-          ))}
-        </section>
 
-        <section className="mt-8 grid gap-6 lg:grid-cols-3">
-          <div className="rounded-2xl border border-purple-100 bg-white p-6 shadow-sm lg:col-span-2">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 className="text-lg font-bold text-gray-900">Sales overview</h2>
-                <p className="mt-1 text-sm text-gray-500">Your store performance</p>
+                <Link
+                  to="/collections"
+                  className="font-semibold text-[#442344] hover:underline"
+                >
+                  View all →
+                </Link>
               </div>
-              <select className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-600 outline-none focus:border-purple-400">
-                <option>This week</option>
-                <option>This month</option>
-                <option>This year</option>
-              </select>
-            </div>
 
-            <div className="mt-8 flex h-56 items-end justify-between gap-3 border-b border-l border-gray-100 px-3">
-              {[38, 56, 44, 72, 53, 88, 67, 96, 61, 78, 52, 84].map(
-                (height, index) => (
-                  <div
-                    key={index}
-                    className="group flex h-full flex-1 items-end"
-                    title={`Sales ${height}%`}
-                  >
-                    <div
-                      style={{ height: `${height}%` }}
-                      className="w-full rounded-t-lg bg-purple-200 transition group-hover:bg-purple-600"
-                    />
-                  </div>
-                )
+              {recentProducts.length === 0 ? (
+                <p className="p-6 text-center">
+                  No products available.
+                </p>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[700px] text-left text-sm">
+                    <thead className="bg-[#f2eaf3] text-[#442344]">
+                      <tr>
+                        <th className="px-6 py-4">Product</th>
+                        <th className="px-6 py-4">Category</th>
+                        <th className="px-6 py-4">Price</th>
+                        <th className="px-6 py-4">Stock</th>
+                        <th className="px-6 py-4">Status</th>
+                        <th className="px-6 py-4">Action</th>
+                      </tr>
+                    </thead>
+
+                    <tbody className="divide-y divide-[#e8ddeb]">
+                      {recentProducts.map((product) => {
+                        const price = Number(product.price);
+                        const discount = Number(product.discountPrice);
+
+                        const salePrice =
+                          discount > 0 && discount < price
+                            ? discount
+                            : price;
+
+                        const hasStock =
+                          product.stock != null &&
+                          product.stock !== "" &&
+                          Number.isFinite(Number(product.stock));
+
+                        const available =
+                          hasStock && Number(product.stock) > 0;
+
+                        return (
+                          <tr
+                            key={product._id}
+                            className="transition hover:bg-[#faf7f2]"
+                          >
+                            <td className="px-6 py-4">
+                              <div className="flex items-center gap-3">
+                                {product.image && (
+                                  <img
+                                    src={getProductImageUrl(product.image)}
+                                    alt={product.dressName || "Product"}
+                                    onError={(event) => {
+                                      const fallback =
+                                        getProductImageFallback(product.image);
+
+                                      if (fallback) {
+                                        const url = new URL(
+                                          fallback,
+                                          window.location.origin
+                                        ).href;
+
+                                        if (event.currentTarget.src !== url) {
+                                          event.currentTarget.src = fallback;
+                                        }
+                                      }
+                                    }}
+                                    className="h-14 w-12 rounded-lg object-cover"
+                                  />
+                                )}
+
+                                <span className="font-semibold text-[#2d182e]">
+                                  {product.dressName}
+                                </span>
+                              </div>
+                            </td>
+
+                            <td className="px-6 py-4">
+                              {product.category || "—"}
+                            </td>
+
+                            <td className="px-6 py-4 font-semibold text-[#442344]">
+                              ₹{salePrice.toLocaleString("en-IN")}
+                            </td>
+
+                            <td className="px-6 py-4">
+                              {hasStock ? product.stock : "—"}
+                            </td>
+
+                            <td className="px-6 py-4">
+                              <span
+                                className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                                  !hasStock
+                                    ? "bg-gray-100 text-gray-600"
+                                    : available
+                                    ? "bg-emerald-50 text-emerald-700"
+                                    : "bg-red-50 text-red-700"
+                                }`}
+                              >
+                                {!hasStock
+                                  ? "Unknown"
+                                  : available
+                                  ? "In Stock"
+                                  : "Out of Stock"}
+                              </span>
+                            </td>
+
+                            <td className="px-6 py-4">
+                              <Link
+                                to={`/collection/${product._id}`}
+                                state={{ dress: product }}
+                                className="font-semibold text-[#442344] hover:underline"
+                              >
+                                View
+                              </Link>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
               )}
-            </div>
-            <div className="mt-3 flex justify-between px-2 text-xs text-gray-400">
-              <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span>
-              <span>Fri</span><span>Sat</span><span>Sun</span>
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-purple-100 bg-white p-6 shadow-sm">
-            <h2 className="text-lg font-bold text-gray-900">Quick actions</h2>
-            <p className="mt-1 text-sm text-gray-500">Manage your boutique</p>
-
-            <div className="mt-5 space-y-3">
-              <a href="/add" className="block rounded-xl bg-purple-50 p-4 transition hover:bg-purple-100">
-                <span className="font-semibold text-purple-900">Add a product</span>
-                <span className="mt-1 block text-sm text-gray-500">Add a new style to your collection</span>
-              </a>
-              <a href="/collections" className="block rounded-xl bg-purple-50 p-4 transition hover:bg-purple-100">
-                <span className="font-semibold text-purple-900">View collection</span>
-                <span className="mt-1 block text-sm text-gray-500">Browse and manage products</span>
-              </a>
-              <a href="/orders" className="block rounded-xl bg-purple-50 p-4 transition hover:bg-purple-100">
-                <span className="font-semibold text-purple-900">Manage orders</span>
-                <span className="mt-1 block text-sm text-gray-500">Review recent customer orders</span>
-              </a>
-            </div>
-          </div>
-        </section>
-
-        <section className="mt-8 overflow-hidden rounded-2xl border border-purple-100 bg-white shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-5">
-            <div>
-              <h2 className="text-lg font-bold text-gray-900">Recent orders</h2>
-              <p className="mt-1 text-sm text-gray-500">Latest activity in your store</p>
-            </div>
-            <a href="/orders" className="text-sm font-semibold text-purple-700 hover:text-purple-900">
-              View all orders →
-            </a>
-          </div>
-
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[700px] text-left text-sm">
-              <thead className="bg-purple-50 text-xs uppercase tracking-wide text-gray-500">
-                <tr>
-                  <th className="px-6 py-3 font-semibold">Order</th>
-                  <th className="px-6 py-3 font-semibold">Customer</th>
-                  <th className="px-6 py-3 font-semibold">Item</th>
-                  <th className="px-6 py-3 font-semibold">Amount</th>
-                  <th className="px-6 py-3 font-semibold">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100">
-                {recentOrders.map((order) => (
-                  <tr key={order.id} className="hover:bg-gray-50">
-                    <td className="px-6 py-4 font-semibold text-purple-800">{order.id}</td>
-                    <td className="px-6 py-4 text-gray-700">{order.customer}</td>
-                    <td className="px-6 py-4 text-gray-600">{order.item}</td>
-                    <td className="px-6 py-4 font-medium text-gray-800">{order.amount}</td>
-                    <td className="px-6 py-4">
-                      <span className="rounded-full bg-purple-50 px-3 py-1 text-xs font-medium text-purple-700">
-                        {order.status}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
+            </section>
+          </>
+        )}
       </main>
     </div>
   );

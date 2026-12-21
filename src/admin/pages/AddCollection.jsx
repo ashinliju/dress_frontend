@@ -2,40 +2,58 @@ import React, { useState } from "react";
 import Nav from "../components/Nav";
 import { addcollectionApi } from "../../Service/ApiService";
 
-export default function AddCollection() {
-  const [collection, setCollection] = useState({
-    dressName: "",
-    category: "",
-    description: "",
-    price: "",
-    discountPrice: "",
-    size: "",
-    color: "",
-    brand: "",
-    stock: "",
-    image: null,
-  });
+const initialCollection = {
+  dressName: "",
+  category: "",
+  description: "",
+  price: "",
+  discountPrice: "",
+  size: "",
+  color: "",
+  brand: "",
+  stock: "",
+  image: null,
+};
 
+const inputClass =
+  "mt-2 w-full rounded-xl border border-[#e8ddeb] bg-white px-4 py-3 text-[#2d182e] outline-none transition placeholder:text-gray-400 focus:border-[#967aa1] focus:ring-2 focus:ring-[#e8ddeb]";
+
+export default function AddCollection() {
+  const [collection, setCollection] = useState(initialCollection);
   const [message, setMessage] = useState("");
+  const [messageType, setMessageType] = useState("success");
   const [loading, setLoading] = useState(false);
 
-  const handleChange = (event) => {
+  function handleChange(event) {
     const { name, value, files } = event.target;
 
     setCollection((previous) => ({
       ...previous,
-      [name]: name === "image" ? files[0] : value,
+      [name]: name === "image" ? files?.[0] || null : value,
     }));
-  };
+  }
 
-  const handleSubmit = async (event) => {
+  async function handleSubmit(event) {
     event.preventDefault();
+
+    const form = event.currentTarget;
     setMessage("");
+
+    if (
+      collection.discountPrice !== "" &&
+      Number(collection.discountPrice) >= Number(collection.price)
+    ) {
+      setMessageType("error");
+      setMessage("Discount price must be lower than the regular price.");
+      return;
+    }
 
     const formData = new FormData();
 
     Object.entries(collection).forEach(([key, value]) => {
-      if (value !== null) formData.append(key, value);
+      if (value !== null && value !== "") {
+        formData.append(key, value);
+      }
     });
 
     try {
@@ -47,182 +65,157 @@ export default function AddCollection() {
         : {};
 
       const response = await addcollectionApi(formData, headers);
+
+      setMessageType("success");
       setMessage(response.data.message || "Collection added successfully!");
-
-      setCollection({
-        dressName: "",
-        category: "",
-        description: "",
-        price: "",
-        discountPrice: "",
-        size: "",
-        color: "",
-        brand: "",
-        stock: "",
-        image: null,
-      });
-
-      event.target.reset();
+      setCollection(initialCollection);
+      form.reset();
     } catch (error) {
+      setMessageType("error");
       setMessage(
         error.response?.data?.message || "Could not add the collection."
       );
     } finally {
       setLoading(false);
     }
-  };
+  }
 
-  const inputClass =
-    "mt-2 w-full rounded-xl border border-purple-200 bg-white px-4 py-3 text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-purple-500 focus:ring-2 focus:ring-purple-100";
+  const fields = [
+    {
+      name: "dressName",
+      label: "Product name",
+      placeholder: "Lavender Midi Dress",
+      required: true,
+    },
+    {
+      name: "category",
+      label: "Category",
+      placeholder: "Occasion Wear",
+      required: true,
+    },
+    {
+      name: "brand",
+      label: "Brand",
+      placeholder: "Boutique",
+    },
+    {
+      name: "color",
+      label: "Color",
+      placeholder: "Lavender",
+    },
+    {
+      name: "price",
+      label: "Regular price (₹)",
+      type: "number",
+      placeholder: "0",
+      required: true,
+    },
+    {
+      name: "discountPrice",
+      label: "Discount price (₹)",
+      type: "number",
+      placeholder: "Optional",
+    },
+    {
+      name: "size",
+      label: "Sizes",
+      placeholder: "S, M, L",
+    },
+    {
+      name: "stock",
+      label: "Stock quantity",
+      type: "number",
+      placeholder: "0",
+      required: true,
+    },
+  ];
 
   return (
-    <div className="min-h-screen bg-purple-50">
+    <div className="min-h-screen bg-[#faf7f2] text-[#625b63]">
       <Nav />
 
       <main className="mx-auto max-w-4xl px-5 py-10 sm:px-8">
         <div className="mb-8">
-          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-purple-600">
+          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#806187]">
             Boutique inventory
           </p>
-          <h1 className="mt-2 font-serif text-3xl font-bold text-purple-950 sm:text-4xl">
+
+          <h1 className="mt-3 font-serif text-4xl font-bold text-[#2d182e]">
             Add a collection item
           </h1>
-          <p className="mt-2 text-gray-600">
-            Add the product details and a photo to your store.
+
+          <div className="mt-4 h-0.5 w-16 bg-[#c6a66b]" />
+
+          <p className="mt-4">
+            Enter product information and upload a product image.
           </p>
         </div>
 
         <form
           onSubmit={handleSubmit}
-          className="space-y-6 rounded-3xl bg-white p-6 shadow-lg ring-1 ring-purple-100 sm:p-9"
+          className="space-y-6 rounded-3xl border border-[#e8ddeb] bg-white p-6 shadow-lg sm:p-9"
         >
           <div className="grid gap-5 sm:grid-cols-2">
-            <label className="text-sm font-semibold text-gray-700">
-              Dress name
-              <input
-                className={inputClass}
-                name="dressName"
-                value={collection.dressName}
-                onChange={handleChange}
-                placeholder="e.g. Lavender Midi Dress"
-                required
-              />
-            </label>
+            {fields.map((field) => (
+              <label
+                key={field.name}
+                className="text-sm font-semibold text-[#442344]"
+              >
+                {field.label}
+                {field.required && (
+                  <span className="ml-1 text-[#806187]">*</span>
+                )}
 
-            <label className="text-sm font-semibold text-gray-700">
-              Category
-              <input
-                className={inputClass}
-                name="category"
-                value={collection.category}
-                onChange={handleChange}
-                placeholder="e.g. Women's wear"
-                required
-              />
-            </label>
-
-            <label className="text-sm font-semibold text-gray-700">
-              Brand
-              <input
-                className={inputClass}
-                name="brand"
-                value={collection.brand}
-                onChange={handleChange}
-                placeholder="Brand name"
-              />
-            </label>
-
-            <label className="text-sm font-semibold text-gray-700">
-              Color
-              <input
-                className={inputClass}
-                name="color"
-                value={collection.color}
-                onChange={handleChange}
-                placeholder="e.g. Lavender"
-              />
-            </label>
-
-            <label className="text-sm font-semibold text-gray-700">
-              Price
-              <input
-                className={inputClass}
-                name="price"
-                type="number"
-                min="0"
-                value={collection.price}
-                onChange={handleChange}
-                placeholder="0"
-                required
-              />
-            </label>
-
-            <label className="text-sm font-semibold text-gray-700">
-              Discount price
-              <input
-                className={inputClass}
-                name="discountPrice"
-                type="number"
-                min="0"
-                value={collection.discountPrice}
-                onChange={handleChange}
-                placeholder="Optional"
-              />
-            </label>
-
-            <label className="text-sm font-semibold text-gray-700">
-              Sizes
-              <input
-                className={inputClass}
-                name="size"
-                value={collection.size}
-                onChange={handleChange}
-                placeholder="e.g. S, M, L"
-              />
-            </label>
-
-            <label className="text-sm font-semibold text-gray-700">
-              Stock quantity
-              <input
-                className={inputClass}
-                name="stock"
-                type="number"
-                min="0"
-                value={collection.stock}
-                onChange={handleChange}
-                placeholder="0"
-                required
-              />
-            </label>
+                <input
+                  className={inputClass}
+                  name={field.name}
+                  type={field.type || "text"}
+                  min={field.type === "number" ? "0" : undefined}
+                  step={field.name === "stock" ? "1" :
+                    field.type === "number" ? "0.01" : undefined}
+                  value={collection[field.name]}
+                  onChange={handleChange}
+                  placeholder={field.placeholder}
+                  required={field.required}
+                />
+              </label>
+            ))}
           </div>
 
-          <label className="block text-sm font-semibold text-gray-700">
-            Description
+          <label className="block text-sm font-semibold text-[#442344]">
+            Description *
             <textarea
               className={`${inputClass} min-h-32 resize-y`}
               name="description"
               value={collection.description}
               onChange={handleChange}
-              placeholder="Describe the item..."
-              rows="4"
+              placeholder="Describe the fabric, fit, and style..."
+              rows={4}
               required
             />
           </label>
 
-          <label className="block text-sm font-semibold text-gray-700">
-            Product image
+          <label className="block text-sm font-semibold text-[#442344]">
+            Product image *
             <input
-              className="mt-2 block w-full cursor-pointer rounded-xl border border-dashed border-purple-300 bg-purple-50 p-4 text-sm text-gray-600 file:mr-4 file:rounded-lg file:border-0 file:bg-purple-700 file:px-4 file:py-2 file:font-semibold file:text-white hover:file:bg-purple-800"
+              className="mt-2 block w-full cursor-pointer rounded-xl border border-dashed border-[#967aa1] bg-[#f2eaf3] p-4 text-sm text-[#625b63] file:mr-4 file:rounded-lg file:border-0 file:bg-[#442344] file:px-4 file:py-2 file:font-semibold file:text-white"
               name="image"
               type="file"
-              accept="image/png,image/jpeg,image/jpg"
+              accept="image/png,image/jpeg"
               onChange={handleChange}
               required
             />
           </label>
 
           {message && (
-            <p className="rounded-xl bg-purple-50 p-3 text-sm text-purple-800">
+            <p
+              role={messageType === "error" ? "alert" : "status"}
+              className={`rounded-xl p-4 text-sm ${
+                messageType === "success"
+                  ? "bg-emerald-50 text-emerald-700"
+                  : "bg-red-50 text-red-700"
+              }`}
+            >
               {message}
             </p>
           )}
@@ -230,7 +223,7 @@ export default function AddCollection() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-xl bg-purple-700 px-6 py-3 font-semibold text-white transition hover:bg-purple-800 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+            className="btn-primary w-full disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
           >
             {loading ? "Adding collection…" : "Add collection"}
           </button>
